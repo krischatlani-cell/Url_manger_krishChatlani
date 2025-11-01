@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>URL Framer — set tab title</title>
+  <style>
+    body { font-family: system-ui, Arial; margin: 12px; }
+    input, button { padding: 8px; font-size: 14px; }
+    #frameWrap { margin-top: 12px; height: 80vh; border: 1px solid #ddd; }
+    iframe { width: 100%; height: 100%; border: 0; }
+    .note { margin-top:8px; color:#555; font-size:13px; }
+  </style>
+</head>
+<body>
+  <h2>URL Framer — enter site + tab name, made by krish chatlani</h2>
+  <div>
+    <label>Target URL: <input id="url" placeholder="https://example.com" size="40"></label>
+    <label style="margin-left:10px">Tab title: <input id="title" placeholder="My Friendly Tab" size="20"></label>
+    <button id="go">Load</button>
+    <button id="bookmarklet">Bookmarklet</button>
+  </div>
+  <div class="note">
+    If the target site blocks iframes you will see an error or a blank iframe. Use the bookmarklet (button) if that happens.
+  </div>
+
+  <div id="frameWrap"><iframe id="frame" src="about:blank"></iframe></div>
+
+  <script>
+    document.getElementById('go').addEventListener('click', function(){
+      const url = document.getElementById('url').value.trim();
+      const title = document.getElementById('title').value.trim() || "Framed Tab";
+      if(!url) { alert("Please enter a URL"); return; }
+      // Basic validation
+      let u = url;
+      if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+      // set parent document title (this changes the browser tab)
+      document.title = title;
+      // load iframe (may be blocked by X-Frame-Options/CSP)
+      const frame = document.getElementById('frame');
+      frame.src = u;
+    });
+
+    // small helper: show how to create a bookmarklet if user wants
+    document.getElementById('bookmarklet').addEventListener('click', function(){
+      const code = "javascript:(function(){var t=prompt('New tab title:');if(t!==null)document.title=t;})();";
+      prompt("Copy this and create a bookmark with it as the URL (or drag it to your bookmarks):", code);
+    });
+  </script>
+</body>
+</html>
